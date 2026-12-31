@@ -6,5 +6,5 @@ export const GAME_CONFIG = {
   cachePrefix: "eqe-pwa-",
   manifestId: "/equation-escape/",
   defaultFriendlyPace: false,
-  defaultVoiceEnabled: false
+  defaultVoiceEnabled: true
 };
