@@ -1,5 +1,7 @@
 # Equation Escape 📐⚡
 
+![Gameplay Demo](./assets/demo.gif)
+
 An 8-bit retro RPG covering **Pre-Algebra → Algebra I & II → Geometry → Statistics** aligned to **CCSS-M, GED Mathematical Reasoning, ACT Math, and SAT Math** (Ages 11–18)!
 
 **[▶ Play Now on GitHub Pages](https://jacobbeasley.github.io/equation-escape/)**
