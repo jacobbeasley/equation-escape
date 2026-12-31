@@ -1,0 +1,12 @@
+{
+  "name": "equation-escape",
+  "version": "1.0.0",
+  "private": false,
+  "type": "module",
+  "description": "8-bit RPG Pre-Algebra, Algebra I/II, Geometry & Stats escape game aligned to CCSS, GED, ACT & SAT Math.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.mjs"
+  },
+  "license": "Apache-2.0"
+}
