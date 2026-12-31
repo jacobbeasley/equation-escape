@@ -63,6 +63,7 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
           <span class="hud-pill hud-hearts-pill" id="hudHearts">${heartsStr}</span>
           <span class="hud-pill hud-star-pill" id="hudStarCounter">★ ${prof.totalStars}</span>
           <button type="button" class="btn btn-sm" id="btnFormulas">📐 Formulas</button>
+          <button type="button" class="btn btn-icon" id="btnVoice" title="Toggle Voice Read-Aloud">${state.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF"}</button>
           <button type="button" class="btn btn-icon" id="btnSfx">${state.settings.sfxMuted ? "🔇" : "🔊"}</button>
           <button type="button" class="btn btn-icon" id="btnBgm">${state.settings.bgmEnabled ? "🎵ON" : "🎵OFF"}</button>
         </div>
@@ -75,6 +76,7 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
       <div class="pixel-panel" style="padding:14px;text-align:center;margin-bottom:10px;">
         <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <span id="qPrompt" style="font-family:var(--font-mono);font-size:clamp(15px,2.8vw,20px);font-weight:900;"></span>
+          <button type="button" class="btn btn-gold btn-sm" id="btnReadAloud">🔊 Read Aloud</button>
           <button type="button" class="btn btn-sm" id="btnHintScroll">💡 Hint Scroll</button>
         </div>
         <div id="qVisual" style="margin:6px 0 10px;"></div>
@@ -111,6 +113,7 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
     qChoices.querySelectorAll("[data-choice]").forEach((btn) => {
       btn.addEventListener("click", () => handleChoice(btn.dataset.choice, btn));
     });
+    gameTts.speak(currentQ.spoken || currentQ.prompt);
   }
 
   function handleChoice(val, btnEl) {
@@ -137,6 +140,14 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
     }
   }
 
+  rootEl.querySelector("#btnVoice")?.addEventListener("click", (e) => {
+    const st = ctx.toggleVoice();
+    e.currentTarget.textContent = st.settings.voiceEnabled !== false ? "🗣️ON" : "🗣️OFF";
+  });
+  rootEl.querySelector("#btnReadAloud")?.addEventListener("click", () => {
+    gameAudio.playClick();
+    gameTts.speak(currentQ.spoken || currentQ.prompt, { force: true });
+  });
   rootEl.querySelector("#btnHintScroll")?.addEventListener("click", () => {
     gameAudio.playClick();
     qHintBox.hidden = !qHintBox.hidden;
