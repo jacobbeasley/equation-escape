@@ -155,6 +155,11 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
 
   rootEl.querySelector("#btnFormulas")?.addEventListener("click", () => {
     gameAudio.playClick();
+    const pausedAt = performance.now();
+    const closeFormulas = () => {
+      startedAt += performance.now() - pausedAt;
+      modalRoot.innerHTML = "";
+    };
     const modalRoot = document.getElementById("modalRoot");
     modalRoot.innerHTML = `
       <div class="modal-backdrop" id="formulaBackdrop">
@@ -175,8 +180,8 @@ export function renderEquationChaseScreen(rootEl, ctx, levelId, monsterObj, open
         </div>
       </div>
     `;
-    modalRoot.querySelector("#btnCloseFormulas")?.addEventListener("click", () => { modalRoot.innerHTML = ""; });
-    modalRoot.querySelector("#formulaBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "formulaBackdrop") modalRoot.innerHTML = ""; });
+    modalRoot.querySelector("#btnCloseFormulas")?.addEventListener("click", closeFormulas);
+    modalRoot.querySelector("#formulaBackdrop")?.addEventListener("click", (e) => { if (e.target.id === "formulaBackdrop") closeFormulas(); });
   });
 
   rootEl.querySelector("#btnSfx")?.addEventListener("click", (e) => { const st = ctx.toggleSfx(); e.currentTarget.textContent = st.settings.sfxMuted ? "🔇" : "🔊"; });

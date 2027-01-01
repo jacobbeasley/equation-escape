@@ -251,55 +251,76 @@ export function generateEquationQuestion(levelId) {
   }
 
   if (levelId === "stats") {
-    const vals = [randInt(4, 12), randInt(4, 12), randInt(4, 12), randInt(4, 12)];
-    const sum = vals.reduce((s, v) => s + v, 0);
-    // Make mean an exact integer for crisp mental math!
-    const rem = sum % 4;
-    if (rem !== 0) vals[0] += 4 - rem;
-    const mean = vals.reduce((s, v) => s + v, 0) / 4;
-    return {
-      prompt: `Find the MEAN (average) of the 4 test scores shown:`,
-      svg: svgBarChart(["T1", "T2", "T3", "T4"], vals),
-      hint: `Add all 4 bars (${vals.join(" + ")} = ${mean * 4}), then divide by 4!`,
-      answer: String(mean),
-      choices: numericChoices(mean, 4)
-    };
+    const mode = randInt(0, 3);
+    if (mode === 0) {
+      const vals = [randInt(4, 12), randInt(4, 12), randInt(4, 12), randInt(4, 12)];
+      const sum = vals.reduce((s, v) => s + v, 0);
+      const rem = sum % 4;
+      if (rem !== 0) vals[0] += 4 - rem;
+      const mean = vals.reduce((s, v) => s + v, 0) / 4;
+      return {
+        prompt: `Find the MEAN (average) of the 4 test scores shown:`,
+        svg: svgBarChart(["T1", "T2", "T3", "T4"], vals),
+        hint: `Add all 4 bars (${vals.join(" + ")} = ${mean * 4}), then divide by 4!`,
+        answer: String(mean),
+        choices: numericChoices(mean, 4)
+      };
+    }
+    if (mode === 1) {
+      const vals = [randInt(3, 14), randInt(3, 14), randInt(3, 14), randInt(3, 14), randInt(3, 14)];
+      const sorted = [...vals].sort((a, b) => a - b);
+      const med = sorted[2];
+      return {
+        prompt: `Find the MEDIAN (middle value) of: ${vals.join(", ")}`,
+        hint: `Sort them in order (${sorted.join(", ")}). The middle number is ${med}!`,
+        answer: String(med),
+        choices: numericChoices(med, 4)
+      };
+    }
+    if (mode === 2) {
+      const vals = [randInt(3, 15), randInt(3, 15), randInt(3, 15), randInt(3, 15)];
+      const range = Math.max(...vals) - Math.min(...vals);
+      return {
+        prompt: `Find the RANGE (max − min) of the 4 bars shown:`,
+        svg: svgBarChart(["A", "B", "C", "D"], vals),
+        hint: `Highest bar (${Math.max(...vals)}) minus lowest bar (${Math.min(...vals)}) = ${range}!`,
+        answer: String(range),
+        choices: numericChoices(range, 4)
+      };
+    }
+    const probBank = [
+      { prompt: "A bag has 3 red and 5 blue marbles. What is the probability of drawing RED?", hint: "3 red out of 3 + 5 = 8 total → 3/8!", answer: "3/8", wrong: ["5/8", "3/5", "1/3"] },
+      { prompt: "You flip a fair coin twice. What is the probability of getting TWO HEADS?", hint: "1/2 × 1/2 = 1/4!", answer: "1/4", wrong: ["1/2", "3/4", "1/3"] },
+      { prompt: "You roll a fair 6-sided die. What is the probability of rolling a number > 4?", hint: "Numbers > 4 are {5, 6} → 2/6 = 1/3!", answer: "1/3", wrong: ["1/2", "1/6", "2/3"] },
+      { prompt: "A spinner has 4 equal slices (1, 2, 3, 4). What is the probability of landing on an ODD number?", hint: "Odd slices are {1, 3} → 2/4 = 1/2!", answer: "1/2", wrong: ["1/4", "3/4", "1/3"] }
+    ];
+    const pItem = probBank[randInt(0, probBank.length - 1)];
+    return { prompt: pItem.prompt, hint: pItem.hint, answer: pItem.answer, choices: shuffle([pItem.answer, ...pItem.wrong]) };
   }
 
-  // LV 7: ACT/SAT Multi-Step Word Problems
+  // LV 7: ACT/SAT Multi-Step Word Problems (16 unique problems with non-repeating bag!)
   const bank = [
-    {
-      prompt: "A train travels at 60 mph for 2.5 hours. How many miles does it cover?",
-      hint: "Distance = Rate × Time → 60 × 2.5 = 150 miles!",
-      answer: "150 miles",
-      wrong: ["120 miles", "180 miles", "135 miles"]
-    },
-    {
-      prompt: "If 3x + y = 19 and y = 4, what is the value of x?",
-      hint: "Substitute y = 4: 3x + 4 = 19 → 3x = 15 → x = 5!",
-      answer: "5",
-      wrong: ["4", "6", "7"]
-    },
-    {
-      prompt: "A circle has radius r = 5. What is its area (A = πr²)?",
-      hint: "Plug r = 5 into πr² → π × 5² = 25π!",
-      answer: "25π",
-      wrong: ["10π", "5π", "50π"]
-    },
-    {
-      prompt: "You roll a fair 6-sided die. What is the probability of rolling an EVEN number?",
-      hint: "Even numbers are {2, 4, 6} → 3 out of 6 = 1/2!",
-      answer: "1/2",
-      wrong: ["1/3", "1/6", "2/3"]
-    },
-    {
-      prompt: "A jacket costs $80 after a 20% discount. Wait—what is 15% tax on a $40 game?",
-      hint: "10% of $40 is $4, 5% is $2 → 15% is $6!",
-      answer: "$6",
-      wrong: ["$4", "$8", "$10"]
-    }
+    { prompt: "A train travels at 60 mph for 2.5 hours. How many miles does it cover?", hint: "Distance = Rate × Time → 60 × 2.5 = 150 miles!", answer: "150 miles", wrong: ["120 miles", "180 miles", "135 miles"] },
+    { prompt: "If 3x + y = 19 and y = 4, what is the value of x?", hint: "Substitute y = 4: 3x + 4 = 19 → 3x = 15 → x = 5!", answer: "5", wrong: ["4", "6", "7"] },
+    { prompt: "A circle has radius r = 5. What is its area (A = πr²)?", hint: "Plug r = 5 into πr² → π × 5² = 25π!", answer: "25π", wrong: ["10π", "5π", "50π"] },
+    { prompt: "You roll a fair 6-sided die. What is the probability of rolling an EVEN number?", hint: "Even numbers are {2, 4, 6} → 3 out of 6 = 1/2!", answer: "1/2", wrong: ["1/3", "1/6", "2/3"] },
+    { prompt: "Sales tax is 15%. How much tax do you pay on a $40 video game?", hint: "10% of $40 is $4, 5% is $2 → 15% is $6!", answer: "$6", wrong: ["$4", "$8", "$10"] },
+    { prompt: "A $60 jacket is 25% off. What is the sale price?", hint: "25% of $60 is $15 → $60 − $15 = $45!", answer: "$45", wrong: ["$40", "$48", "$35"] },
+    { prompt: "If f(x) = 2x² − 3, what is f(4)?", hint: "2(4²) − 3 = 2(16) − 3 = 32 − 3 = 29!", answer: "29", wrong: ["25", "13", "35"] },
+    { prompt: "A rectangle has perimeter 30 and length 9. What is its width?", hint: "2(9) + 2w = 30 → 2w = 12 → w = 6!", answer: "6", wrong: ["12", "5", "7"] },
+    { prompt: "What is the slope of the line passing through (2, 3) and (6, 11)?", hint: "m = (11 − 3) / (6 − 2) = 8 / 4 = 2!", answer: "2", wrong: ["4", "1/2", "3"] },
+    { prompt: "Solve for x: 5(x − 2) = 25", hint: "Divide both sides by 5: x − 2 = 5 → x = 7!", answer: "7", wrong: ["5", "9", "3"] },
+    { prompt: "A triangle has angles 45° and 65°. What is the third angle?", hint: "180° − (45° + 65°) = 180° − 110° = 70°!", answer: "70°", wrong: ["60°", "80°", "75°"] },
+    { prompt: "If 4 notebooks cost $10, how much do 10 notebooks cost?", hint: "Each notebook is $2.50 → 10 × $2.50 = $25!", answer: "$25", wrong: ["$20", "$24", "$30"] },
+    { prompt: "Simplify: (x³)(x⁴)", hint: "When multiplying same bases, ADD exponents: 3 + 4 = 7 → x⁷!", answer: "x⁷", wrong: ["x¹²", "2x⁷", "x¹"] },
+    { prompt: "A car uses 3 gallons of gas to go 96 miles. What is its mpg?", hint: "96 ÷ 3 = 32 miles per gallon!", answer: "32 mpg", wrong: ["28 mpg", "36 mpg", "30 mpg"] },
+    { prompt: "If 2x + 3y = 18 and x = 3, what is y?", hint: "2(3) + 3y = 18 → 6 + 3y = 18 → 3y = 12 → y = 4!", answer: "4", wrong: ["3", "5", "6"] },
+    { prompt: "What is the circumference of a circle with diameter d = 10 (C = πd)?", hint: "C = π × 10 = 10π!", answer: "10π", wrong: ["25π", "5π", "20π"] }
   ];
-  const item = bank[randInt(0, bank.length - 1)];
+  if (!generateEquationQuestion._lv7Bag || generateEquationQuestion._lv7Bag.length === 0) {
+    generateEquationQuestion._lv7Bag = shuffle(bank);
+  }
+  const item = generateEquationQuestion._lv7Bag.pop();
   return {
     prompt: item.prompt,
     hint: item.hint,
