@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { GAME_CONFIG } from "../src/config.js";
-import { LEVELS, generateEquationQuestion } from "../src/data/equation-levels.js";
+import { LEVELS, LEVEL_LESSONS, generateEquationQuestion } from "../src/data/equation-levels.js";
 import { generateLevelMaze, findPath } from "../src/maze-gen.js";
 import { createProfile, loadState, setResumeScene, addHallOfFameEntry, STORAGE_KEY } from "../src/storage.js";
 
@@ -40,6 +40,35 @@ test("all 7 Equation Escape worlds have valid mazes, sprites, 10+ quips, hints, 
       assert.equal(new Set(q.choices).size, q.choices.length);
     }
   }
+});
+
+test("all 7 Equation Escape worlds have valid lessons, clean linear graphs, and valid questions", () => {
+  let totalSlides = 0;
+  for (const lvl of LEVELS) {
+    const slides = LEVEL_LESSONS[lvl.id];
+    assert.ok(Array.isArray(slides) && slides.length === 3, `Expected 3 lesson slides for ${lvl.id}`);
+    totalSlides += slides.length;
+    for (const s of slides) {
+      assert.ok(s.icon && s.title && Array.isArray(s.bullets) && s.bullets.length >= 2 && s.spoken);
+    }
+  }
+  assert.equal(totalSlides, 21);
+
+  let sawGraph = false;
+  for (let i = 0; i < 60; i++) {
+    const q = generateEquationQuestion("linear");
+    for (const ch of q.choices) {
+      assert.ok(!/\b0x\b/.test(ch), `Awkward 0x in choice: ${ch}`);
+      assert.ok(!/[+-]\s*0\b/.test(ch), `Awkward +/- 0 in choice: ${ch}`);
+    }
+    if (q.svg) {
+      sawGraph = true;
+      for (const tick of ["-4", "-2", "2", "4"]) {
+        assert.ok(q.svg.includes(`>${tick}<`), `Missing axis tick ${tick} in svgSlopeGraph`);
+      }
+    }
+  }
+  assert.ok(sawGraph, "Expected at least one graphed linear equation question");
 });
 
 test("profile & Hall of Fame storage", () => {

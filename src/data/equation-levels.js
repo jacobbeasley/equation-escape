@@ -49,22 +49,32 @@ function numericChoices(ans, spread = 6, prefix = "", suffix = "") {
   return shuffle(Array.from(set)).map((n) => `${prefix}${n}${suffix}`);
 }
 
+function formatLinearEq(m, b) {
+  if (m === 0) return `y = ${b}`;
+  const mPart = m === 1 ? "x" : m === -1 ? "-x" : `${m}x`;
+  if (b === 0) return `y = ${mPart}`;
+  return `y = ${mPart} ${b > 0 ? `+ ${b}` : `- ${Math.abs(b)}`}`;
+}
+
 function svgSlopeGraph(m, b) {
   // 200x140 SVG coordinate grid from x=-4..4, y=-4..4
   const mapX = (x) => 100 + x * 20;
   const mapY = (y) => 70 - y * 14;
   const x1 = -4, y1 = m * x1 + b;
   const x2 = 4, y2 = m * x2 + b;
+  const ticks = [-4, -2, 2, 4];
   return `<svg viewBox="0 0 200 140" width="210" height="145" style="background:#fff;border:2px solid #1b2a4a;border-radius:8px;display:block;margin:0 auto;">
-    ${[-3,-2,-1,1,2,3].map((v) => `<line x1="${mapX(v)}" y1="6" x2="${mapX(v)}" y2="134" stroke="#e2e8f0" stroke-width="1"/>`).join("")}
-    ${[-3,-2,-1,1,2,3].map((v) => `<line x1="12" y1="${mapY(v)}" x2="188" y2="${mapY(v)}" stroke="#e2e8f0" stroke-width="1"/>`).join("")}
+    ${[-4,-3,-2,-1,1,2,3,4].map((v) => `<line x1="${mapX(v)}" y1="6" x2="${mapX(v)}" y2="134" stroke="#e2e8f0" stroke-width="1"/>`).join("")}
+    ${[-4,-3,-2,-1,1,2,3,4].map((v) => `<line x1="12" y1="${mapY(v)}" x2="188" y2="${mapY(v)}" stroke="#e2e8f0" stroke-width="1"/>`).join("")}
     <line x1="12" y1="70" x2="188" y2="70" stroke="#1b2a4a" stroke-width="2"/>
     <line x1="100" y1="6" x2="100" y2="134" stroke="#1b2a4a" stroke-width="2"/>
+    ${ticks.map((v) => `<line x1="${mapX(v)}" y1="67" x2="${mapX(v)}" y2="73" stroke="#1b2a4a" stroke-width="1.5"/><text x="${mapX(v)}" y="81" text-anchor="middle" font-size="8" font-family="monospace" fill="#475569">${v}</text>`).join("")}
+    ${ticks.map((v) => `<line x1="97" y1="${mapY(v)}" x2="103" y2="${mapY(v)}" stroke="#1b2a4a" stroke-width="1.5"/><text x="94" y="${mapY(v) + 3}" text-anchor="end" font-size="8" font-family="monospace" fill="#475569">${v}</text>`).join("")}
     <line x1="${mapX(x1)}" y1="${mapY(y1)}" x2="${mapX(x2)}" y2="${mapY(y2)}" stroke="#2563eb" stroke-width="3"/>
     <circle cx="${mapX(0)}" cy="${mapY(b)}" r="4.5" fill="#ef4444"/>
     <circle cx="${mapX(1)}" cy="${mapY(m + b)}" r="4.5" fill="#10b981"/>
-    <text x="184" y="65" font-size="9" font-family="monospace" fill="#1b2a4a">x</text>
-    <text x="105" y="14" font-size="9" font-family="monospace" fill="#1b2a4a">y</text>
+    <text x="190" y="65" font-size="9" font-weight="bold" font-family="monospace" fill="#1b2a4a">x</text>
+    <text x="106" y="13" font-size="9" font-weight="bold" font-family="monospace" fill="#1b2a4a">y</text>
   </svg>`;
 }
 
@@ -170,12 +180,16 @@ export function generateEquationQuestion(levelId) {
     if (Math.random() < 0.5) {
       const m = [-2, -1, 1, 2][randInt(0, 3)];
       const b = randInt(-2, 2);
-      const eq = `y = ${m === 1 ? "" : m === -1 ? "-" : m}x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`}`;
+      const eq = formatLinearEq(m, b);
+      const altM = m > 0 ? (m === 1 ? 2 : 1) : (m === -1 ? -2 : -1);
+      const altB = b === 0 ? 1 : -b;
+      const shiftB = b === 0 ? -2 : b + (b > 0 ? -1 : 1);
       const wrong = Array.from(new Set([
-        `y = ${-m === 1 ? "" : -m === -1 ? "-" : -m}x ${b >= 0 ? `+ ${b}` : `- ${Math.abs(b)}`}`,
-        `y = ${m === 1 ? "" : m === -1 ? "-" : m}x ${b >= 0 ? `- ${b + 1}` : `+ ${Math.abs(b) + 1}`}`,
-        `y = ${m + 2 === 1 ? "" : m + 2}x + ${b + 2}`,
-        `y = ${m - 2}x - 3`
+        formatLinearEq(-m, b),
+        formatLinearEq(m, altB),
+        formatLinearEq(altM, b),
+        formatLinearEq(-m, shiftB),
+        formatLinearEq(altM, altB)
       ].filter((w) => w !== eq))).slice(0, 3);
       return {
         prompt: `Find the equation of this graphed line (y = mx + b):`,
@@ -387,6 +401,233 @@ export const LEVELS = [
     boss: { id: "count2", name: "Grand Equation Count", sprite: "./assets/sprites/monsters/count-snackula.png", quips: makeQuips("Grand Equation Count", ["Final Boss! Conquer these GED/ACT/SAT challenges!", "Show me your complete math mastery!", "Grand Victory awaits!"]), defeatQuips: makeDefeatQuips("Grand Equation Count") }
   }
 ];
+
+export const LEVEL_LESSONS = {
+  ratios: [
+    {
+      icon: "🏷️",
+      title: "Percent Discounts & Sale Prices",
+      bullets: [
+        "Percent means 'out of 100': 25% = 0.25 = 1/4, 20% = 0.20 = 1/5, 10% = 0.10.",
+        "To find a sale price: calculate the discount (price × percent), then SUBTRACT it from the original price!",
+        "Example: 25% off $40 → discount is $10, so the sale price is $40 − $10 = $30."
+      ],
+      spoken: "Percent discounts and sale prices! Percent means out of 100. Find the discount amount first, then subtract it from the original price. For example, 25 percent off 40 dollars is 10 dollars off, leaving 30 dollars."
+    },
+    {
+      icon: "⚖️",
+      title: "Solving Proportions",
+      bullets: [
+        "A proportion sets two equal ratios side by side: a / b = c / x.",
+        "Spot the scale factor! If the top number was multiplied by k, multiply the bottom number by k too.",
+        "Or cross-multiply: a × x = b × c, then divide by a to solve for x!"
+      ],
+      spoken: "Solving proportions! A proportion shows two equal ratios. Check what the top number was multiplied by, and multiply the bottom by the same factor, or cross-multiply and divide."
+    },
+    {
+      icon: "🍕",
+      title: "Fractions to Percents",
+      bullets: [
+        "Divide numerator by denominator, then multiply by 100 (move the decimal 2 places right).",
+        "Shortcut: scale the denominator to 100! Example: 7/20 × 5/5 = 35/100 = 35%.",
+        "Handy benchmarks: 3/4 = 75%, 2/5 = 40%, 1/2 = 50%, 1/4 = 25%."
+      ],
+      spoken: "Fractions to percents! Divide top by bottom and multiply by 100, or scale the bottom number to 100. For example, 7 twentieths equals 35 hundredths, which is 35 percent."
+    }
+  ],
+  exponents: [
+    {
+      icon: "🔢",
+      title: "Order of Operations (PEMDAS)",
+      bullets: [
+        "Always evaluate in order: Parentheses → Exponents → Multiply/Divide (left to right) → Add/Subtract (left to right).",
+        "Never add before multiplying! In 4 + 3 × 5, compute 3 × 5 = 15 first, then 4 + 15 = 19.",
+        "Check every step carefully — GED and ACT love testing PEMDAS traps!"
+      ],
+      spoken: "Order of operations, PEMDAS! Parentheses, Exponents, Multiply and Divide, then Add and Subtract. Always multiply before adding."
+    },
+    {
+      icon: "⚡",
+      title: "Powers & Exponents",
+      bullets: [
+        "An exponent tells you how many times to multiply the base by ITSELF (not base × exponent!).",
+        "Example: 2⁴ = 2 × 2 × 2 × 2 = 16, and 3³ = 3 × 3 × 3 = 27.",
+        "Squaring a number (n²) means multiplying it by itself once: 5² = 25."
+      ],
+      spoken: "Powers and exponents! An exponent tells you how many times to multiply the base by itself. For example, 2 to the fourth power is 2 times 2 times 2 times 2, which equals 16."
+    },
+    {
+      icon: "√",
+      title: "Square Roots & Signed Integers",
+      bullets: [
+        "Square root (√) undoes squaring: since 9² = 81, √81 = 9.",
+        "Adding a negative number moves LEFT on the number line: 8 + (−3) = 8 − 3 = 5.",
+        "Memorize perfect squares up to 12² = 144 for fast mental math!"
+      ],
+      spoken: "Square roots and signed integers! A square root undoes squaring, like the square root of 81 equals 9. Adding a negative number is the same as subtracting."
+    }
+  ],
+  linear: [
+    {
+      icon: "📈",
+      title: "Slope-Intercept Form (y = mx + b)",
+      bullets: [
+        "In y = mx + b, 'b' is the y-intercept — where the line crosses the vertical y-axis (the RED dot on the graph!).",
+        "'m' is the slope = rise ÷ run (how much y changes when x increases by 1, from the red dot to the green dot).",
+        "If b = 0, we write just y = mx (no '+ 0'); if m = 1, we write x instead of 1x!"
+      ],
+      spoken: "Slope-intercept form, y equals m x plus b! b is the y-intercept where the line crosses the y-axis, and m is the slope, or rise over run."
+    },
+    {
+      icon: "↗️↘️",
+      title: "Positive vs. Negative Slope",
+      bullets: [
+        "A line climbing UP from left to right has a POSITIVE slope (m > 0).",
+        "A line dropping DOWN from left to right has a NEGATIVE slope (m < 0).",
+        "Steeper lines have a larger |m| (e.g., slope 2 rises 2 units for every 1 unit right)."
+      ],
+      spoken: "Positive versus negative slope! Lines going uphill from left to right have positive slope. Lines going downhill have negative slope."
+    },
+    {
+      icon: "🔑",
+      title: "Solving Two-Step Linear Equations",
+      bullets: [
+        "Goal: isolate x by undoing operations in REVERSE order (undo +/− first, then ×/÷).",
+        "Example: 3x − 7 = 14 → Add 7 to both sides (3x = 21) → Divide both sides by 3 (x = 7).",
+        "Quick check: plug your answer back into the original equation to verify!"
+      ],
+      spoken: "Solving two-step linear equations! Undo addition or subtraction first, then divide to isolate x. Always plug your answer back in to check."
+    }
+  ],
+  quadratics: [
+    {
+      icon: "🧩",
+      title: "Factoring Quadratics: x² + bx + c",
+      bullets: [
+        "To factor x² + bx + c into (x + r₁)(x + r₂), find two numbers r₁ and r₂ that:",
+        "1) ADD up to the middle coefficient b, AND",
+        "2) MULTIPLY to the constant term c! Example: x² + 5x + 6 = (x + 2)(x + 3)."
+      ],
+      spoken: "Factoring quadratics! To factor x squared plus b x plus c, find two numbers that add to b and multiply to c. For x squared plus 5 x plus 6, 2 and 3 work."
+    },
+    {
+      icon: "🔍",
+      title: "Check Your Factoring with FOIL",
+      bullets: [
+        "FOIL = First, Outer, Inner, Last — multiply (x + r₁)(x + r₂) back out to double-check!",
+        "Watch the signs: if both b and c are positive, both factors have plus signs: (x + r₁)(x + r₂).",
+        "Don't confuse (x + 1)(x + c) — check that the two numbers really add to b!"
+      ],
+      spoken: "Check your factoring with FOIL: First, Outer, Inner, Last. When b and c are both positive, both factors have plus signs."
+    },
+    {
+      icon: "⚙️",
+      title: "Evaluating Functions f(x)",
+      bullets: [
+        "Function notation f(x) is a math machine: f(4) means 'replace every x with 4 and simplify'.",
+        "Example: if f(x) = x² + 2x, then f(4) = (4)² + 2(4) = 16 + 8 = 24.",
+        "Always compute the exponent x² BEFORE multiplying or adding!"
+      ],
+      spoken: "Evaluating functions! To find f of a number, replace every x with that number and simplify using order of operations."
+    }
+  ],
+  geometry: [
+    {
+      icon: "📐",
+      title: "The Pythagorean Theorem (a² + b² = c²)",
+      bullets: [
+        "For ANY right triangle, the two legs (a, b) and the longest side — the hypotenuse (c) — satisfy a² + b² = c².",
+        "Steps: square both legs, add them together, then take the square root to find c!",
+        "Example: 3² + 4² = 9 + 16 = 25 → c = √25 = 5."
+      ],
+      spoken: "The Pythagorean theorem! For any right triangle, a squared plus b squared equals c squared, where c is the longest side, the hypotenuse."
+    },
+    {
+      icon: "⭐",
+      title: "ACT/SAT Favorite Pythagorean Triples",
+      bullets: [
+        "Memorize these famous right-triangle side sets to save tons of exam time:",
+        "3-4-5 (and its double: 6-8-10), 5-12-13, and 8-15-17!",
+        "Spot the legs and you'll know the hypotenuse instantly!"
+      ],
+      spoken: "Favorite Pythagorean triples! Memorize 3, 4, 5, plus 6, 8, 10, 5, 12, 13, and 8, 15, 17 to solve right triangles in seconds."
+    },
+    {
+      icon: "🔺",
+      title: "Triangle Angle Sum = 180°",
+      bullets: [
+        "The three interior angles of EVERY triangle always add up to exactly 180°.",
+        "To find a missing 3rd angle: add the two known angles, then subtract from 180°!",
+        "Example: angles 50° and 65° → 50 + 65 = 115 → 180° − 115° = 65°."
+      ],
+      spoken: "Triangle angle sum! The three angles inside any triangle always add up to 180 degrees. Add the two known angles and subtract from 180."
+    }
+  ],
+  stats: [
+    {
+      icon: "📊",
+      title: "Mean, Median & Range",
+      bullets: [
+        "MEAN (average): add all values together, then divide by how many values there are.",
+        "MEDIAN (middle): sort the numbers from smallest to largest and pick the middle value!",
+        "RANGE (spread): subtract the smallest value from the largest value (Max − Min)."
+      ],
+      spoken: "Mean, median, and range! Mean is the average: sum divided by count. Median is the middle number after sorting. Range is maximum minus minimum."
+    },
+    {
+      icon: "🎲",
+      title: "Basic Probability",
+      bullets: [
+        "Probability = (Number of favorable outcomes) ÷ (Total possible outcomes).",
+        "Always simplify fractions! Example: 2 out of 6 sides on a die = 2/6 = 1/3.",
+        "For two independent events (like flipping 2 coins), MULTIPLY their probabilities: 1/2 × 1/2 = 1/4."
+      ],
+      spoken: "Basic probability! Divide the number of favorable outcomes by the total possible outcomes, and simplify. For two independent events, multiply their probabilities."
+    },
+    {
+      icon: "👀",
+      title: "Reading Bar Charts Accurately",
+      bullets: [
+        "Read the exact value printed above each bar before calculating mean or range.",
+        "Double-check whether the question asks for MEAN, MEDIAN, or RANGE — don't mix them up!",
+        "Tap the Formula Card anytime during a chase if you need a quick refresher!"
+      ],
+      spoken: "Reading bar charts! Check the exact number on each bar and read carefully to see if the question asks for mean, median, or range."
+    }
+  ],
+  actsat: [
+    {
+      icon: "🚆",
+      title: "Rates, Proportions & Percents on Exams",
+      bullets: [
+        "Distance = Rate × Time (d = r × t) — e.g., 60 mph for 2.5 hours = 150 miles.",
+        "Unit Rate: divide total by quantity first (e.g., 96 miles ÷ 3 gallons = 32 mpg).",
+        "Tax & Discounts: break tricky percents into easy pieces (15% = 10% + 5%)!"
+      ],
+      spoken: "Exam word problems! Remember distance equals rate times time, find unit rates by dividing, and split tricky percents like 15 percent into 10 percent plus 5 percent."
+    },
+    {
+      icon: "📐",
+      title: "Essential Geometry & Exponent Formulas",
+      bullets: [
+        "Circle Area: A = πr² (use radius r). Circle Circumference: C = πd = 2πr.",
+        "Rectangle Perimeter: P = 2L + 2W. Slope between two points: m = (y₂ − y₁) ÷ (x₂ − x₁).",
+        "Multiplying same bases? ADD exponents: (x³)(x⁴) = x⁷!"
+      ],
+      spoken: "Essential geometry and exponent formulas! Circle area is pi r squared, circumference is pi times diameter, and when multiplying the same base, add the exponents."
+    },
+    {
+      icon: "🏆",
+      title: "Multi-Step Substitution Strategy",
+      bullets: [
+        "When given two variables and one value (like 3x + y = 19 and y = 4), substitute immediately!",
+        "With parentheses like 5(x − 2) = 25, dividing both sides by 5 first saves a step.",
+        "Stay calm, use the Formula Card & Hint Scroll if needed, and conquer the Boss Tower!"
+      ],
+      spoken: "Multi-step strategy! Substitute known values right away, simplify cleanly step by step, and use your formula card anytime. You are ready for the ACT and SAT Boss Tower!"
+    }
+  ]
+};
 
 export function getLevel(id) {
   return LEVELS.find((l) => l.id === id) || LEVELS[0];
